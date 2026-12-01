@@ -234,21 +234,68 @@ Per API nachgemessen (Capability-Endpunkte):
   Eigentum“), nicht die Teammitglieder unter „Personal und Sicherheit“.
   Auslesen geht per `GET /v1/accounts/<id>/persons`.
 
+## 7. 01.12.2026 — Prüfung erneut gescheitert, Ursache Zahlendreher
+
+Oliver und Bernd gemeinsam am Dashboard (Screenshots, nicht per API
+nachgemessen — auf Olivers zweitem Rechner unter `C:\Coding_Projekte\rose`
+fehlten `.env.local` und `.env.live`; dort liegen jetzt leere Vorlagen).
+
+- **Kontostatus am Morgen:** Aufgabe „Nachweis über Ihr Unternehmen
+  vorlegen“, Dokumenttyp „Proof of tax id“, Datei `HR_Auszug.pdf`, Meldung
+  „Die ID-Nummer konnte nicht bestätigt werden“. Auswirkungen laut Stripe:
+  Auszahlungen ab 01.12.2026 pausiert, Zahlungen ab 15.12.2026.
+- **Ursache gefunden: Zahlendreher in der eingetragenen Steuernummer.**
+  Das erklärt alle bisherigen Meldungen — sie betrafen immer die Nummer
+  (`verification_failed_other`: zur Nummer nichts gefunden;
+  `verification_failed_id_number_match`: Dokument passt nicht zur Nummer),
+  nie den Namen. Dazu kam, dass als Nachweis der Steuernummer ein
+  Handelsregisterauszug hochgeladen war, der gar keine Steuernummer
+  enthält.
+- **Korrigiert und neu eingereicht:** Steuernummer berichtigt; Stripe hat
+  jetzt den Handelsregisterauszug (HRB-Nummer) **und** ein Schreiben des
+  Finanzamts mit der Steuernummer. Das Dashboard zeigt „Überprüfung läuft
+  … 2–3 Tage“.
+- **Restrisiko Schreibweise:** Handelsregister und alle Unterlagen der
+  Gesellschaft schreiben „I² D Internet Informationsdienste UG
+  (haftungsbeschränkt)“, das Finanzamt kann die hochgestellte Ziffer nicht
+  darstellen und schreibt „I 2 D …“. Bisher hat Stripe den Namen nie
+  beanstandet. Für den Fall, dass es das jetzt tut, liegt eine Mail an den
+  Stripe-Support bereit:
+  [Mail-Stripe-Support-2026-12-01.md](Mail-Stripe-Support-2026-12-01.md)
+  — **nicht verschickt.**
+- **Die Frist ist für RoSe folgenlos:** Im Live-Konto finden noch keine
+  Zahlungen statt (Guthaben 0,00 €), Produktion läuft auf der Sandbox.
+  Die Pause verschiebt nur das Umschalten.
+
+**Zum Zahlungslauf-Test nach dem Umschalten** (Wunsch von Oliver und
+Bernd): Im Live-Konto gibt es keine Testkarten — der Test kostet echtes
+Geld (eigenes Konto, Mindestbetrag 5 €, danach erstatten; die Erstattung
+prüft zugleich den Weg bis ins Provisionsbuch). Der Monatslauf rechnet nur
+abgeschlossene Monate ab, und der Freimonat deckt Registrierungsmonat plus
+Folgemonat: Ein neu angelegtes Konto bekäme erst im übernächsten Monat
+eine Rechnung. Für den Test also ein Konto nehmen, dessen Freimonat vorbei
+ist, oder das Registrierungsdatum eines Testkontos zurückdatieren.
+
 ## 🔖 Wiederaufnahme
 
-**Stand 24.11.2026 abends:** Von unserer Seite ist im Live-Konto alles
-erledigt (Abschnitt 6), **alle drei Zahlungsarten sind aktiv**. Es läuft
-nur noch Stripes Prüfung der Firmenunterlagen — Frist im Konto 01.12.2026.
+**Stand 01.12.2026:** Von unserer Seite ist im Live-Konto alles erledigt
+(Abschnitt 6), alle drei Zahlungsarten waren am 24.11. aktiv. Die Prüfung
+der Firmenunterlagen ist am 01.12. mit korrigierter Steuernummer **neu
+eingereicht** (Abschnitt 7), Ergebnis in 2–3 Tagen.
 
-1. **Nachmessen** (`GET /v1/accounts/<id>/capabilities/<name>` mit dem
-   Schlüssel aus `.env.live`): `pending_verification` und `errors` leer.
-   Meldet Stripe Fehler, steht der Grund in `errors` und die Aufgabe unter
-   Einstellungen → Unternehmen → Kontostatus (Bernd).
-2. **Dann umschalten** (Abschnitt 3): Kunden-Mails im Dashboard, Webhook
-   per API (zehn Ereignisse plus die drei des Partnerprogramms), Schlüssel
-   in Vercel tauschen, redeployen, Sandbox-Webhook deaktivieren;
-   Zahlungswege der Konten neu hinterlegen.
-3. **Daran prüfen:** Die erste Live-Rechnung muss `RS-0002` heißen.
+1. **Ergebnis ablesen:** Einstellungen → Unternehmen → Kontostatus (keine
+   Aufgabe mehr = bestanden) oder per API
+   (`GET /v1/accounts/<id>/capabilities/<name>` mit dem Schlüssel aus
+   `.env.live`: `pending_verification` und `errors` leer). Nennt eine neue
+   Meldung den **Namen**, geht die vorbereitete Mail an den Support,
+   gekürzt auf die Frage nach den beiden Schreibweisen; nennt sie wieder
+   die **ID-Nummer**, geht sie mit allen drei Fragen.
+2. **Dann umschalten** (Abschnitt 3), nicht vorher: Kunden-Mails im
+   Dashboard, Webhook per API (zehn Ereignisse plus die drei des
+   Partnerprogramms), Schlüssel in Vercel tauschen, redeployen,
+   Sandbox-Webhook deaktivieren; Zahlungswege der Konten neu hinterlegen.
+3. **Zahlungslauf testen** (Abschnitt 7). Die erste Live-Rechnung muss
+   `RS-0002` heißen.
 
 Später: Oliver als Kontovertreter (Kontodetails → „Kontovertreter/in
 ändern“; dann Steuer-ID, Ausweis und Selfie von Oliver).
