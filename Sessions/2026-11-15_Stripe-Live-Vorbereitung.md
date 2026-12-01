@@ -276,20 +276,59 @@ Folgemonat: Ein neu angelegtes Konto bekäme erst im übernächsten Monat
 eine Rechnung. Für den Test also ein Konto nehmen, dessen Freimonat vorbei
 ist, oder das Registrierungsdatum eines Testkontos zurückdatieren.
 
+### Am Abend des 01.12. — Antwort von Stripe: Dokument nicht zulässig
+
+Stripe hat noch am selben Tag entschieden (Screenshots von Oliver, nicht
+per API nachgemessen):
+
+- **Neue Meldung** an der Aufgabe „Nachweis über Ihr Unternehmen
+  vorlegen“, Dokumenttyp „Proof of tax id“, Datei `Steuer_Nr.JPG`: „Das
+  Dokument ist kein zulässiges Verifizierungsdokument.“ Die **Nummer** wird
+  nicht mehr beanstandet, der **Name** weiterhin nicht. Fristen unverändert
+  (Auszahlungen ab 01.12., Zahlungen ab 15.12. pausiert).
+- **Stripes Liste für Deutschland** (docs.stripe.com/acceptable-verification-documents,
+  Reiter „Unternehmensdokumente“): Gesellschaftsvertrag/Satzung,
+  Vereinsregisterauszug, Handelsregisterauszug, Teilungserklärung,
+  Jahresabschluss, Stiftungsurkunde, Grundbuchauszug, Freistellungsbescheid,
+  Bundes-/Landesgesetz, Gewerbeschein, Gewerbeanmeldung,
+  **USt-Registrierung**. Ein allgemeines Schreiben des Finanzamts steht
+  nicht darauf.
+- **Ein Dokument muss drei Dinge tragen:** vollständigen Firmennamen wie
+  in den Einstellungen, Steuernummer des Finanzamts, Firmenadresse. Von der
+  Liste trägt die Steuernummer nur die „USt-Registrierung“ (Annahme: die
+  Mitteilung des Finanzamts über die Erteilung der Steuernummer, notfalls
+  ein Umsatzsteuerbescheid), manchmal der Jahresabschluss; der
+  Freistellungsbescheid gilt nur für Gemeinnützige.
+- **Allgemeine Regeln derselben Seite:** Scans als PDF direkt vom
+  Original, JPG/PNG nur als unbearbeitetes Farbfoto des Papiers, keine
+  Screenshots, alle Seiten, nichts abgeschnitten.
+- **Die Schreibweise wird wichtiger:** Jedes Dokument mit Steuernummer
+  kommt vom Finanzamt, also mit „I 2 D“ statt „I² D“ — und die Liste
+  verlangt die Übereinstimmung des Namens ausdrücklich.
+- **Offen:** Was `Steuer_Nr.JPG` für ein Schreiben war (Typ, Foto oder
+  Scan, ganz oder Ausschnitt). Oliver bespricht das am 02.12. mit Bernd.
+
 ## 🔖 Wiederaufnahme
 
-**Stand 01.12.2026:** Von unserer Seite ist im Live-Konto alles erledigt
-(Abschnitt 6), alle drei Zahlungsarten waren am 24.11. aktiv. Die Prüfung
-der Firmenunterlagen ist am 01.12. mit korrigierter Steuernummer **neu
-eingereicht** (Abschnitt 7), Ergebnis in 2–3 Tagen.
+**Stand 01.12.2026 abends:** Von unserer Seite ist im Live-Konto alles
+erledigt (Abschnitt 6), alle drei Zahlungsarten waren am 24.11. aktiv. Die
+Prüfung der Firmenunterlagen ist am 01.12. mit korrigierter Steuernummer
+neu eingereicht und **am selben Tag abgelehnt** worden — diesmal wegen des
+Dokumenttyps, nicht wegen der Nummer (Abschnitt 7, „Am Abend“).
 
-1. **Ergebnis ablesen:** Einstellungen → Unternehmen → Kontostatus (keine
+1. **Nächster Versuch (nach dem Gespräch mit Bernd am 02.12.):** die
+   Mitteilung des Finanzamts über die Steuernummer vollständig als
+   PDF-Scan hochladen, als Typ „USt-Registrierung“, falls der Dialog
+   fragt. **Parallel** die Mail an den Stripe-Support schicken
+   ([Mail-Stripe-Support-2026-12-01.md](Mail-Stripe-Support-2026-12-01.md),
+   noch umzuschreiben) mit zwei Fragen: welches Dokument bei einer
+   deutschen UG als „Proof of tax id“ gilt, und ob „I 2 D“ auf
+   Finanzamt-Papieren als Übereinstimmung mit „I² D“ zählt. Jeder
+   Fehlversuch kostet Tage.
+   Ergebnis ablesen: Einstellungen → Unternehmen → Kontostatus (keine
    Aufgabe mehr = bestanden) oder per API
    (`GET /v1/accounts/<id>/capabilities/<name>` mit dem Schlüssel aus
-   `.env.live`: `pending_verification` und `errors` leer). Nennt eine neue
-   Meldung den **Namen**, geht die vorbereitete Mail an den Support,
-   gekürzt auf die Frage nach den beiden Schreibweisen; nennt sie wieder
-   die **ID-Nummer**, geht sie mit allen drei Fragen.
+   `.env.live`: `pending_verification` und `errors` leer).
 2. **Dann umschalten** (Abschnitt 3), nicht vorher: Kunden-Mails im
    Dashboard, Webhook per API (zehn Ereignisse plus die drei des
    Partnerprogramms), Schlüssel in Vercel tauschen, redeployen,
